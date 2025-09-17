@@ -1,0 +1,14 @@
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    org.springframework.web: DEBUG
+    com.gateway: DEBUG
+
+spring:
+  application:
+    name: gateway-inbound-auth
+  profiles:
+    active: "@spring.profiles.active@"

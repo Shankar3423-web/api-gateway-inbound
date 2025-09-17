@@ -1,0 +1,32 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: downstream-service
+          uri: https://qa-gateway.uatsecure.com
+          predicates:
+            - Path=/api/**
+          filters:
+            - RewritePath=/api/.*,/gateway-inbound-1.0/v1/casino/getAvailableGames
+
+        - id: user-cashier-route
+          uri: https://qa-gateway.uatsecure.com
+          predicates:
+            - Path=/gateway/user/**
+          filters:
+            - RewritePath=/gateway/user/(?<segment>.*),/cashier/${segment}
+
+clients:
+  list:
+    - clientId: 4f3b419d-26c9-4d42-8781-af8f79a0fc07
+      clientSecret: secret
+      resources:
+        - /gateway/user/*
+        - /api/*
+      partners:
+        - partnerId: mistycasino_gateway
+          partnerSecret: 46mF7QS2rFqGLxbb
+
+app:
+  external:
+    base-url: https://qa-gateway.uatsecure.com/gateway-inbound-1.0/v1

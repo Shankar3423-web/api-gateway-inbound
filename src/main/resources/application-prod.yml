@@ -1,0 +1,36 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  cloud:
+    gateway:
+      routes:
+        - id: downstream-service
+          uri: https://platform-api.islandodyssey.tech
+          predicates:
+            - Path=/api/**
+          filters:
+            - RewritePath=/api/.*,/gateway-inbound-1.0/v1/casino/getAvailableGames
+
+        - id: user-cashier-route
+          uri: https://platform-api.islandodyssey.tech
+          predicates:
+            - Path=/gateway/user/**
+          filters:
+            - RewritePath=/gateway/user/(?<segment>.*),/gateway-inbound-1.0/v1/cashier/${segment}
+
+clients:
+  list:
+    - clientId: 4f3b419d-26c9-4d42-8781-af8f79a0fc07
+      clientSecret: secret
+      resources:
+        - /gateway/user/*
+        - /api/*
+      partners:
+        - partnerId: mistycasino
+          partnerSecret: 3wUx9qSszJqKFZrj
+
+app:
+  external:
+    base-url: https://platform-api.islandodyssey.tech/gateway-inbound-1.0/v1
