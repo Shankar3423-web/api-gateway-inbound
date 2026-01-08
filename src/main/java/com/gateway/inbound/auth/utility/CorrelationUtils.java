@@ -1,6 +1,6 @@
 package com.gateway.inbound.auth.utility;
 
-import com.techrise.apigateway.constants.CorrelationConstants;
+import com.gateway.inbound.auth.constants.CorrelationConstants;
 
 import java.util.UUID;
 
