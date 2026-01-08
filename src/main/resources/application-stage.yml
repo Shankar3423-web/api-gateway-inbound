@@ -1,36 +1,21 @@
-spring:
-  config:
-    activate:
-      on-profile: stage
+server:
+  port: 9090
 
+spring:
   cloud:
     gateway:
       routes:
-        - id: downstream-service
-          uri: https://platform-api.islandodyssey.tech
+        - id: oauth-service-route
+          uri: http://localhost:8080
           predicates:
-            - Path=/api/**
-          filters:
-            - RewritePath=/api/.*,/gateway-inbound-1.0/v1/casino/getAvailableGames
+            - Path=/oauth-service/**
 
-        - id: user-cashier-route
-          uri: https://qa-gateway.uatsecure.com/gateway-inbound-1.0/v1
+        - id: bo_backend-service-route
+          uri: http://localhost:8080
           predicates:
-            - Path=/gateway/user/**
-          filters:
-            - RewritePath=/gateway/user/(?<segment>.*),/cashier/${segment}
+            - Path=/bo_backend_service/**
 
-clients:
-  list:
-    - clientId: 4f3b419d-26c9-4d42-8781-af8f79a0fc07
-      clientSecret: secret
-      resources:
-        - /gateway/user/*
-        - /api/*
-      partners:
-        - partnerId: mistycasino_gateway
-          partnerSecret: 46mF7QS2rFqGLxbb
-
-app:
-  external:
-    base-url: https://qa-gateway.uatsecure.com/gateway-inbound-1.0/v1
+logging:
+  level:
+    org.springframework: DEBUG
+    org.springframework.cloud.gateway: DEBUG

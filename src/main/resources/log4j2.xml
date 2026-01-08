@@ -1,42 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE xml>
-<Configuration monitorInterval="60">
-	<!-- <Properties>
-		<Property name="springAppName"
-			value="${bundle:application:spring.application.name}"></Property>
-	</Properties> -->
+<Configuration status="INFO" monitorInterval="5">
+
+	<Properties>
+		<Property name="LOG_PATH">logs</Property>
+		<Property name="LOG_PATTERN">
+			%d{dd MMM yyyy HH:mm:ss,SSS} %X{CorrelationId} %p %t %c - %m%n
+		</Property>
+	</Properties>
+
 	<Appenders>
-		<Console name="Console-Appender" target="SYSTEM_OUT">
-			<PatternLayout>
-				<pattern>
-					[%-5level] %d{yyyy-MM-dd HH:mm:ss.SSS} [%t][${bundle:application:spring.application.name},%X{traceId},%X{spanId}]%c{1} - %msg%n
-				</pattern>
-			</PatternLayout>
+
+		<!-- Console for framework logs -->
+		<Console name="Console" target="SYSTEM_OUT" follow="true">
+			<PatternLayout pattern="${LOG_PATTERN}" />
 		</Console>
-		<RollingFile name="RollingFile-Appender"
-			fileName="@log4j2.path@.log"
-			filePattern="@log4j2.path@.log.%d{yyyy-MM-dd}">
-			<PatternLayout
-				pattern="[%-5level] %d{yyyy-MM-dd HH:mm:ss.SSS} [%t] [${bundle:application:spring.application.name},%X{traceId},%X{spanId}] %c{1} - %msg%n" />
+
+		<!-- Gateway application log ONLY -->
+		<RollingFile name="GATEWAY_LOGGER">
+			<FileName>${LOG_PATH}/api_gateway.log</FileName>
+			<FilePattern>${LOG_PATH}/api_gateway.log_%d{yyyyMMdd_HHmmss}</FilePattern>
+			<PatternLayout pattern="${LOG_PATTERN}" />
 			<Policies>
-				<TimeBasedTriggeringPolicy interval="1"
-					modulate="true" />
+				<SizeBasedTriggeringPolicy size="500 MB" />
 			</Policies>
-			<DefaultRolloverStrategy max="100" />
 		</RollingFile>
+
 	</Appenders>
 
 	<Loggers>
-		<Logger name="com.gateway" level="debug" additivity="false">
-			<AppenderRef ref="Console-Appender" level="debug" />
-			<AppenderRef ref="RollingFile-Appender" level="info" />
-			<AppenderRef ref="RollingFile-Appender-Json" level="info" />
+
+		<Logger name="GATEWAY_LOGGER" level="INFO" additivity="false">
+			<AppenderRef ref="GATEWAY_LOGGER" />
 		</Logger>
-		<Root>
-			<AppenderRef ref="Console-Appender" level="debug" />
-			<AppenderRef ref="RollingFile-Appender" level="info" />
-			<AppenderRef ref="RollingFile-Appender-Json" level="info" />
+
+		<Root level="INFO">
+			<AppenderRef ref="Console" />
 		</Root>
+
 	</Loggers>
 
 </Configuration>

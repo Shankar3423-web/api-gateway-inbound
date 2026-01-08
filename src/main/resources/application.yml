@@ -1,14 +1,21 @@
 server:
-  port: 8080
+  port: 9090
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: oauth-service-route
+          uri: http://localhost:8080
+          predicates:
+            - Path=/oauth-service/**
+
+        - id: bo_backend-service-route
+          uri: http://localhost:8080
+          predicates:
+            - Path=/bo_backend_service/**
 
 logging:
   level:
-    root: INFO
-    org.springframework.web: DEBUG
-    com.gateway: DEBUG
-
-spring:
-  application:
-    name: gateway-inbound-auth
-  profiles:
-    active: "@spring.profiles.active@"
+    org.springframework: DEBUG
+    org.springframework.cloud.gateway: DEBUG
