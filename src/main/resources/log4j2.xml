@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="INFO" monitorInterval="5">
+
+	<Properties>
+		<Property name="LOG_PATH">logs</Property>
+		<Property name="LOG_PATTERN">
+			%d{dd MMM yyyy HH:mm:ss,SSS} %X{CorrelationId} %p %t %c - %m%n
+		</Property>
+	</Properties>
+
+	<Appenders>
+
+		<!-- Console for framework logs -->
+		<Console name="Console" target="SYSTEM_OUT" follow="true">
+			<PatternLayout pattern="${LOG_PATTERN}" />
+		</Console>
+
+		<!-- Gateway application log ONLY -->
+		<RollingFile name="GATEWAY_LOGGER">
+			<FileName>${LOG_PATH}/api_gateway.log</FileName>
+			<FilePattern>${LOG_PATH}/api_gateway.log_%d{yyyyMMdd_HHmmss}</FilePattern>
+			<PatternLayout pattern="${LOG_PATTERN}" />
+			<Policies>
+				<SizeBasedTriggeringPolicy size="500 MB" />
+			</Policies>
+		</RollingFile>
+
+	</Appenders>
+
+	<Loggers>
+
+		<Logger name="GATEWAY_LOGGER" level="INFO" additivity="false">
+			<AppenderRef ref="GATEWAY_LOGGER" />
+		</Logger>
+
+		<Root level="INFO">
+			<AppenderRef ref="Console" />
+		</Root>
+
+	</Loggers>
+
+</Configuration>

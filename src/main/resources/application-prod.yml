@@ -1,0 +1,23 @@
+server:
+  port: 9090
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: oauth-service-route
+          uri: http://localhost:8080
+          predicates:
+            - Path=/oauth-service/**
+
+        - id: backend-service-route
+          uri: http://localhost:5000
+          predicates:
+            - Path=/backend_service/**, /bo_backend_service/**
+          filters:
+            - RewritePath=/backend_service/(?<segment>.*), /${segment}
+
+logging:
+  level:
+    org.springframework: DEBUG
+    org.springframework.cloud.gateway: DEBUG
