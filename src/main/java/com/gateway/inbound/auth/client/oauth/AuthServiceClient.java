@@ -49,7 +49,15 @@ public class AuthServiceClient {
                         "path", resourcePath
                 ))
                 .retrieve()
-                .bodyToMono(AuthResponse.class);
+                .bodyToMono(AuthResponse.class)
+                .onErrorResume(org.springframework.web.reactive.function.client.WebClientResponseException.class, ex -> {
+                    // Handle 403 Forbidden or any WebClient errors gracefully
+                    return Mono.just(AuthResponse.builder()
+                            .success(false)
+                            .code("ACCESS_DENIED")
+                            .message("Access denied: " + ex.getMessage())
+                            .build());
+                });
     }
 
 

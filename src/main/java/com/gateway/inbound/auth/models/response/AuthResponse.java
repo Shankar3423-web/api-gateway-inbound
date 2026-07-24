@@ -16,6 +16,7 @@ public class AuthResponse {
     private String code;
     private String message;
     private String tokenStatus;
+    private String clientId;
 
     public boolean isSuccess() {
         return success;
@@ -47,5 +48,13 @@ public class AuthResponse {
 
     public void setTokenStatus(String tokenStatus) {
         this.tokenStatus = tokenStatus;
+    }
+
+    public String getClientId() {
+        return clientId;
+    }
+
+    public void setClientId(String clientId) {
+        this.clientId = clientId;
     }
 }

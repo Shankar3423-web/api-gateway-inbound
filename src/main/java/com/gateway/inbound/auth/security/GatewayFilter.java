@@ -5,12 +5,17 @@ import com.gateway.inbound.auth.loggers.Loggers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
+
+import java.net.URI;
+import java.util.Set;
 
 @Component
 public class GatewayFilter implements GlobalFilter {
@@ -25,9 +30,29 @@ public class GatewayFilter implements GlobalFilter {
 
         ServerHttpResponse response = exchange.getResponse();
 
-        String accessTokenUUID = request.getHeaders().getFirst("ACCESS_TOKEN");
+        if (HttpMethod.OPTIONS.equals(request.getMethod())) {
+            Loggers.GATEWAY_LOGGER.info("Reached gateway – bypassing auth for OPTIONS preflight request");
+            return chain.filter(exchange);
+        }
 
-        String requestURI = request.getURI().getPath();
+        String rawToken = request.getHeaders().getFirst("ACCESS_TOKEN");
+        if (rawToken == null) {
+            String authHeader = request.getHeaders().getFirst("Authorization");
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                rawToken = authHeader.substring(7);
+            }
+        }
+        final String accessTokenUUID = rawToken;
+
+        // Use the ORIGINAL pre-rewrite URI so that service and path are extracted
+        // from /backend_service/api/jobs, not from the rewritten /api/jobs.
+        // Without this, the resource-access-check sends service=api/path=/jobs which
+        // never matches the MySQL resource configured for service=backend_service.
+        Set<URI> originalUris = exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_ORIGINAL_REQUEST_URL_ATTR);
+        URI originalUri = (originalUris != null && !originalUris.isEmpty())
+                ? originalUris.iterator().next()
+                : request.getURI();
+        String requestURI = originalUri.getPath();
 
         String[] parts = requestURI.split("/", 3);
         String service = parts.length > 1 ? parts[1] : "";
@@ -74,7 +99,16 @@ public class GatewayFilter implements GlobalFilter {
 
                                 Loggers.GATEWAY_LOGGER.info("Access granted for token {}", accessTokenUUID);
 
-                                return chain.filter(exchange);
+                                ServerHttpRequest mutatedRequest = request.mutate()
+                                        .header("X-Client-ID", accessResponse.getClientId())
+                                        .header("X-Gateway-Secret", "hire1percent_gateway_secret_key_2026")
+                                        .build();
+
+                                ServerWebExchange mutatedExchange = exchange.mutate()
+                                        .request(mutatedRequest)
+                                        .build();
+
+                                return chain.filter(mutatedExchange);
                             });
                 });
     }

@@ -10,10 +10,12 @@ spring:
           predicates:
             - Path=/oauth-service/**
 
-        - id: bo_backend-service-route
-          uri: http://localhost:8080
+        - id: backend-service-route
+          uri: http://localhost:5000
           predicates:
-            - Path=/bo_backend_service/**
+            - Path=/backend_service/**, /bo_backend_service/**
+          filters:
+            - RewritePath=/backend_service/(?<segment>.*), /${segment}
 
 logging:
   level:
